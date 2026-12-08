@@ -118,6 +118,7 @@ public class GSIIntelligenceApp extends JPanel {
 
         tabs.setFont(UITheme.FONT_BOLD);
         tabs.setBackground(Color.WHITE);
+        tabs.setForeground(UITheme.TEXT_PRIMARY);
         tabs.setBorder(BorderFactory.createEmptyBorder(4, 6, 6, 6));
         tabs.addTab("1. Cuadro de Mando BI (EIS/OLAP)", dashboardPanel);
         tabs.addTab("2. Portal Cliente & Recomendador (SR)", clientPanel);
@@ -266,7 +267,9 @@ public class GSIIntelligenceApp extends JPanel {
         }
 
         try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            // Se usa el LookAndFeel multiplataforma (Metal) para evitar que temas oscuros del sistema
+            // (p. ej. GTK en Linux) apliquen texto blanco sobre tarjetas o fondos claros personalizados.
+            UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
         } catch (Exception ignored) {
         }
 

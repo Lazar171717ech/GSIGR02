@@ -150,6 +150,7 @@ public class RecommenderClientPanel extends JPanel {
         txtExplicacion.setLineWrap(true);
         txtExplicacion.setWrapStyleWord(true);
         txtExplicacion.setFont(UITheme.FONT_BODY);
+        txtExplicacion.setForeground(UITheme.TEXT_PRIMARY);
         txtExplicacion.setBackground(new Color(248, 250, 252));
         txtExplicacion.setBorder(new EmptyBorder(8, 10, 8, 10));
         JPanel expBox = new JPanel(new BorderLayout(0, 4));

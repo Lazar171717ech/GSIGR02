@@ -124,6 +124,7 @@ public class SystemExplorerPanel extends JPanel {
         txtFichaLocal.setLineWrap(true);
         txtFichaLocal.setWrapStyleWord(true);
         txtFichaLocal.setFont(UITheme.FONT_BODY);
+        txtFichaLocal.setForeground(UITheme.TEXT_PRIMARY);
         txtFichaLocal.setBackground(new Color(248, 250, 252));
         txtFichaLocal.setBorder(new EmptyBorder(8, 10, 8, 10));
 
@@ -221,6 +222,7 @@ public class SystemExplorerPanel extends JPanel {
 
         txtLogIO.setEditable(false);
         txtLogIO.setFont(UITheme.FONT_SMALL);
+        txtLogIO.setForeground(UITheme.TEXT_PRIMARY);
         txtLogIO.setBackground(new Color(248, 250, 252));
         txtLogIO.setText("Historial de operaciones de interoperabilidad y red listo.\n");
 
