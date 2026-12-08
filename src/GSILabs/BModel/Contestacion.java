@@ -18,9 +18,13 @@ import java.util.Objects;
 public class Contestacion implements XMLRepresentable, Serializable {
 
     private static final long serialVersionUID = 1L;
+    /** Propietario que emite la contestación. */
     private Dueño dueño;
+    /** Review a la que responde esta contestación. */
     private Review review;
+    /** Texto de la respuesta oficial. */
     private String comentario;
+    /** Fecha de publicación de la contestación. */
     private LocalDate fechaGeneracion;
 
     /**

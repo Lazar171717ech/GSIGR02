@@ -9,8 +9,11 @@ import GSILabs.serializable.XMLRepresentable;
 public class Restaurante extends Local implements Reservable, XMLRepresentable {
 
     private static final long serialVersionUID = 1L;
+    /** Precio medio estimado por comensal. */
     private float precioEstimado;
+    /** Aforo máximo total de comensales del restaurante. */
     private int capacidadMaximaTotal;
+    /** Capacidad máxima permitida por mesa. */
     private int capacidadMaximaMesa;
     
     /**

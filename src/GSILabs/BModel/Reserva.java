@@ -19,10 +19,15 @@ import java.util.Objects;
 public class Reserva implements XMLRepresentable, Serializable {
 
     private static final long serialVersionUID = 1L;
+    /** Fecha reservada. */
     private LocalDate fecha;
+    /** Hora reservada. */
     private LocalTime hora;
+    /** Porcentaje de descuento promocional aplicado. */
     private float descuento;
+    /** Cliente titular de la reserva. */
     private Cliente cliente;
+    /** Establecimiento reservable asociado. */
     private Reservable local;
 
     /**

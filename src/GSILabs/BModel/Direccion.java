@@ -18,9 +18,13 @@ public class Direccion implements XMLRepresentable, Serializable {
 
     private static final long serialVersionUID = 1L;
     
+    /** Localidad o municipio de la dirección. */
     private String localidad;
+    /** Provincia o comunidad de la dirección. */
     private String provincia;
+    /** Nombre de la vía o calle. */
     private String calle;
+    /** Número postal del inmueble. */
     private int numero;
 
     /**

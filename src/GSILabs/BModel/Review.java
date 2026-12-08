@@ -19,11 +19,17 @@ import java.util.Objects;
 public class Review implements XMLRepresentable, Serializable {
 
     private static final long serialVersionUID = 1L;
+    /** Cliente autor de la valoración. */
     private Cliente cliente;
+    /** Local sobre el que se emite la valoración. */
     private Local local;
+    /** Puntuación numérica otorgada en la escala 0 a 5. */
     private int valoracion;
+    /** Comentario textual de la experiencia. */
     private String comentario;
+    /** Fecha en la que el cliente visitó el local. */
     private LocalDate fechaVisita;
+    /** Fecha en la que se registró la valoración. */
     private LocalDate fechaGeneracion;
 
     /**

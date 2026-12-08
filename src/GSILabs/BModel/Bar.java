@@ -11,6 +11,7 @@ import java.util.List;
 public class Bar extends Local implements Reservable, XMLRepresentable {
 
    private static final long serialVersionUID = 1L;
+   /** Lista de especialidades gastronómicas ofrecidas en el bar. */
    private List<String> especialidades;
    
     /**

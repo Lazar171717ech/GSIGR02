@@ -18,8 +18,11 @@ public class Local implements XMLRepresentable, Serializable {
 
     private static final long serialVersionUID = 1L;
     
+    /** Nombre comercial del establecimiento. */
     private String nombre;
+    /** Dirección física única que identifica al local. */
     private Direccion direccion;
+    /** Descripción breve de la oferta del local. */
     private String descripcion;
     
     /**

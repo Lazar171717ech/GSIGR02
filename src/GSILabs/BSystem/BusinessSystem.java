@@ -1080,6 +1080,57 @@ public class BusinessSystem implements LeisureOffice, LookupService, XMLRepresen
         }
         return new Dueño[0];
     }
+
+    /**
+     * Obtiene una copia defensiva en forma de array con todos los usuarios
+     * (clientes y dueños) registrados en el sistema.
+     *
+     * @return Array con todos los usuarios registrados.
+     */
+    public Usuario[] obtenerTodosLosUsuarios() {
+        return usuarios.toArray(new Usuario[0]);
+    }
+
+    /**
+     * Obtiene una copia defensiva en forma de array con todas las reviews
+     * registradas en el sistema.
+     *
+     * @return Array con todas las reviews registradas.
+     */
+    public Review[] obtenerTodasLasReviews() {
+        return reviews.toArray(new Review[0]);
+    }
+
+    /**
+     * Obtiene una copia defensiva en forma de array con todas las reservas
+     * registradas en el sistema.
+     *
+     * @return Array con todas las reservas registradas.
+     */
+    public Reserva[] obtenerTodasLasReservas() {
+        return reservas.toArray(new Reserva[0]);
+    }
+
+    /**
+     * Obtiene todos los locales asociados a un dueño registrado en el sistema.
+     *
+     * @param d El dueño a consultar.
+     * @return Array con los locales propiedad del dueño, o array vacío si el dueño
+     *         es nulo, no existe o no tiene locales asociados.
+     */
+    public Local[] obtenerLocalesDeDueño(Dueño d) {
+        if (d == null || !usuarios.contains(d)) {
+            return new Local[0];
+        }
+        List<Local> resultado = new ArrayList<>();
+        for (Local local : locales) {
+            Set<Dueño> dueños = propietariosDeLocal.get(local);
+            if (dueños != null && dueños.contains(d)) {
+                resultado.add(local);
+            }
+        }
+        return resultado.toArray(new Local[0]);
+    }
     
         /**
      * Genera la representación XML completa del sistema. El documento tiene una

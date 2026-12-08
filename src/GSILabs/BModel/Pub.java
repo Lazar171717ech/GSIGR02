@@ -10,7 +10,9 @@ import java.time.LocalTime;
 public class Pub extends Local implements XMLRepresentable {
 
     private static final long serialVersionUID = 1L;
+    /** Hora habitual de apertura nocturna del pub. */
     private LocalTime horaApertura;
+    /** Hora habitual de cierre del pub. */
     private LocalTime horaClausura;
     
     /**

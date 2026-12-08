@@ -7,10 +7,16 @@ import GSILabs.BModel.Direccion;
 import GSILabs.BModel.Dueño;
 import GSILabs.BModel.Local;
 import GSILabs.BModel.Pub;
+import GSILabs.BModel.Reserva;
 import GSILabs.BModel.Restaurante;
 import GSILabs.BModel.Review;
 import GSILabs.BSystem.BusinessSystem;
+import GSILabs.BSystem.IntelligenceSystemFacade;
 import GSILabs.BSystem.PublicBusinessSystem;
+import GSILabs.intelligence.AuditDecisionRecord;
+import GSILabs.intelligence.AuditFinding;
+import GSILabs.intelligence.BIDashboardSnapshot;
+import GSILabs.intelligence.RecommendationItem;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
@@ -24,12 +30,14 @@ import java.rmi.server.UnicastRemoteObject;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Enumeration;
+import java.util.List;
 
 /**
  * Servidor RMI principal del sistema de información. Crea e inicializa
  * programáticamente una instancia de {@link PublicBusinessSystem}, la exporta
  * mediante {@link UnicastRemoteObject#exportObject(Remote, int)} y la publica
- * en un registro RMI bajo los tags {@code "ClientGateway"} y {@code "AdminGateway"}.
+ * en un registro RMI bajo los tags {@code "ClientGateway"}, {@code "AdminGateway"}
+ * e {@code "IntelligenceGateway"} (Práctica 05).
  *
  * <p>Permite indicar opcionalmente un puerto alternativo como primer argumento de
  * línea de comandos y una IP/hostname para {@code java.rmi.server.hostname} como
@@ -48,13 +56,19 @@ public class BusinessServer {
     /** Identificador en el registro RMI para administradores. */
     public static final String ADMIN_GATEWAY_TAG = "AdminGateway";
 
+    /** Identificador en el registro RMI para la suite inteligente BI/SE/SR (Práctica 05). */
+    public static final String INTELLIGENCE_GATEWAY_TAG = "IntelligenceGateway";
+
     // Referencias fuertes estáticas para impedir que el recolector de basura desexporte los stubs o el registro
     private static PublicBusinessSystem sistemaPublico;
+    private static IntelligenceSystemFacade fachadaInteligencia;
     private static ClientGatewayView vistaCliente;
     private static AdminGatewayView vistaAdmin;
+    private static IntelligenceGatewayView vistaInteligencia;
     private static Registry registro;
     private static Remote stubCliente;
     private static Remote stubAdmin;
+    private static Remote stubInteligencia;
 
     /**
      * Constructor por defecto.
@@ -255,12 +269,15 @@ public class BusinessServer {
             // 1. Crear instancia única de negocio y sus vistas restringidas por interfaz
             BusinessSystem bs = crearSistemaPoblado();
             sistemaPublico = new PublicBusinessSystem(bs);
+            fachadaInteligencia = new IntelligenceSystemFacade(sistemaPublico);
             vistaCliente = new ClientGatewayView(sistemaPublico);
             vistaAdmin = new AdminGatewayView(sistemaPublico);
+            vistaInteligencia = new IntelligenceGatewayView(fachadaInteligencia);
 
             // 2. Generar stubs separados por interfaz usando UnicastRemoteObject.exportObject
             stubCliente = UnicastRemoteObject.exportObject(vistaCliente, 0);
             stubAdmin = UnicastRemoteObject.exportObject(vistaAdmin, 0);
+            stubInteligencia = UnicastRemoteObject.exportObject(vistaInteligencia, 0);
 
             // 3. Crear registro RMI en el puerto indicado (1099 por defecto)
             registro = LocateRegistry.createRegistry(puerto);
@@ -268,6 +285,7 @@ public class BusinessServer {
             // 4. Asociar cada stub en el registro bajo su identificador correspondiente
             registro.rebind(CLIENT_GATEWAY_TAG, stubCliente);
             registro.rebind(ADMIN_GATEWAY_TAG, stubAdmin);
+            registro.rebind(INTELLIGENCE_GATEWAY_TAG, stubInteligencia);
 
             Runtime.getRuntime().addShutdownHook(new Thread(BusinessServer::desexportarVistas));
 
@@ -278,7 +296,8 @@ public class BusinessServer {
                     + (rmiHostname != null && !rmiHostname.trim().isEmpty()
                     ? rmiHostname
                     : "(por defecto de JVM — en Linux entre máquinas distintas usa -Djava.rmi.server.hostname=<IP>)"));
-            System.out.println("Tags publicados     : " + CLIENT_GATEWAY_TAG + ", " + ADMIN_GATEWAY_TAG);
+            System.out.println("Tags publicados     : " + CLIENT_GATEWAY_TAG + ", " + ADMIN_GATEWAY_TAG
+                    + ", " + INTELLIGENCE_GATEWAY_TAG);
             System.out.println("Locales cargados    : " + bs.obtenerTodosLosLocales().length
                     + " (Bar Txoko, Bar Gaucho, Bar Fitero, Bar La Cepa, Restaurante Europa/Rodero/Baserri, Pub Subsuelo)");
             System.out.println("Clientes de ejemplo : ana, carlos, marta, diego");
@@ -295,7 +314,7 @@ public class BusinessServer {
      * Desexporta de forma segura las vistas remotas registradas en el servidor.
      */
     private static void desexportarVistas() {
-        for (Remote vista : new Remote[]{vistaCliente, vistaAdmin}) {
+        for (Remote vista : new Remote[]{vistaCliente, vistaAdmin, vistaInteligencia}) {
             if (vista != null) {
                 try {
                     UnicastRemoteObject.unexportObject(vista, true);
@@ -393,6 +412,132 @@ public class BusinessServer {
         @Override
         public Boolean insertaReviewFalsa(Local l, Integer puntuacion) throws RemoteException {
             return delegate.insertaReviewFalsa(l, puntuacion);
+        }
+    }
+
+    /**
+     * Vista remota restringida únicamente a {@link IntelligenceGateway} (Práctica 05).
+     * Mantiene aislamiento estricto de interfaz respecto a {@link ClientGateway} y {@link AdminGateway}.
+     */
+    private static final class IntelligenceGatewayView implements IntelligenceGateway {
+
+        private final IntelligenceGateway delegate;
+
+        private IntelligenceGatewayView(IntelligenceGateway delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public BIDashboardSnapshot obtenerSnapshotBI() throws RemoteException {
+            return delegate.obtenerSnapshotBI();
+        }
+
+        @Override
+        public Local[] obtenerTodosLosLocales() throws RemoteException {
+            return delegate.obtenerTodosLosLocales();
+        }
+
+        @Override
+        public Cliente[] obtenerClientes() throws RemoteException {
+            return delegate.obtenerClientes();
+        }
+
+        @Override
+        public Dueño[] obtenerDuenos() throws RemoteException {
+            return delegate.obtenerDuenos();
+        }
+
+        @Override
+        public Local[] obtenerLocalesDeDueno(String nickDueno) throws RemoteException {
+            return delegate.obtenerLocalesDeDueno(nickDueno);
+        }
+
+        @Override
+        public Dueño[] obtenerDuenosDeLocal(Local l) throws RemoteException {
+            return delegate.obtenerDuenosDeLocal(l);
+        }
+
+        @Override
+        public Review[] obtenerReviewsDeLocal(Local l) throws RemoteException {
+            return delegate.obtenerReviewsDeLocal(l);
+        }
+
+        @Override
+        public Contestacion obtenerContestacion(Review r) throws RemoteException {
+            return delegate.obtenerContestacion(r);
+        }
+
+        @Override
+        public Reserva[] obtenerReservasDeCliente(String nickCliente) throws RemoteException {
+            return delegate.obtenerReservasDeCliente(nickCliente);
+        }
+
+        @Override
+        public Reserva[] obtenerReservasDeLocal(Local l) throws RemoteException {
+            return delegate.obtenerReservasDeLocal(l);
+        }
+
+        @Override
+        public List<RecommendationItem> recomendarLocales(
+                String nickCliente, String ciudad, int maxResultados, boolean filtrarSospechosas)
+                throws RemoteException {
+            return delegate.recomendarLocales(nickCliente, ciudad, maxResultados, filtrarSospechosas);
+        }
+
+        @Override
+        public List<AuditFinding> auditarSistema() throws RemoteException {
+            return delegate.auditarSistema();
+        }
+
+        @Override
+        public List<AuditDecisionRecord> obtenerHistorialAuditoria() throws RemoteException {
+            return delegate.obtenerHistorialAuditoria();
+        }
+
+        @Override
+        public boolean resolverAlertaReview(Review r, boolean confirmarFraude, String operador, String motivo)
+                throws RemoteException {
+            return delegate.resolverAlertaReview(r, confirmarFraude, operador, motivo);
+        }
+
+        @Override
+        public boolean resolverAlertaReserva(Reserva r, boolean confirmarAnomalia, String operador, String motivo)
+                throws RemoteException {
+            return delegate.resolverAlertaReserva(r, confirmarAnomalia, operador, motivo);
+        }
+
+        @Override
+        public boolean inyectarReviewSospechosaDemo(Local l, int puntuacion) throws RemoteException {
+            return delegate.inyectarReviewSospechosaDemo(l, puntuacion);
+        }
+
+        @Override
+        public boolean publicarReviewCliente(
+                String nickCliente, Local l, int valoracion, String comentario, LocalDate fechaVisita)
+                throws RemoteException {
+            return delegate.publicarReviewCliente(nickCliente, l, valoracion, comentario, fechaVisita);
+        }
+
+        @Override
+        public boolean responderReviewDueno(String nickDueno, Review r, String comentario) throws RemoteException {
+            return delegate.responderReviewDueno(nickDueno, r, comentario);
+        }
+
+        @Override
+        public boolean registrarReservaCliente(String nickCliente, Local l, LocalDate fecha, LocalTime hora)
+                throws RemoteException {
+            return delegate.registrarReservaCliente(nickCliente, l, fecha, hora);
+        }
+
+        @Override
+        public boolean cancelarReservaCliente(Reserva r) throws RemoteException {
+            return delegate.cancelarReservaCliente(r);
+        }
+
+        @Override
+        public boolean registrarNuevoCliente(String nick, String password, LocalDate fechaNacimiento)
+                throws RemoteException {
+            return delegate.registrarNuevoCliente(nick, password, fechaNacimiento);
         }
     }
 

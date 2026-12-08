@@ -19,8 +19,11 @@ import java.util.Objects;
 public abstract class Usuario implements XMLRepresentable, Serializable {
 
     private static final long serialVersionUID = 1L;
+    /** Identificador único (nick) del usuario. */
     private String nick;
+    /** Contraseña del usuario (transitoria, no se envía por RMI). */
     private transient String password;
+    /** Fecha de nacimiento del usuario. */
     private LocalDate fechaNacimiento;
 
     /**
